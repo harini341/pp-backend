@@ -1,15 +1,22 @@
 import mongoose from "mongoose";
 
-const orderSchema = new mongoose.Schema({
-  items: Array,
-  status: {
-    type: String,
-    default: "Pending",
+const orderSchema = new mongoose.Schema(
+  {
+    items: [
+      {
+        name: String,
+        price: Number,
+        img: String,
+        rating: Number,
+      },
+    ],
+    totalAmount: Number,
+    status: {
+      type: String,
+      default: "Pending",
+    },
   },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+  { timestamps: true }
+);
 
 export default mongoose.model("Order", orderSchema);
