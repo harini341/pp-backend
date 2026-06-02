@@ -2,18 +2,22 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+
+// Load env FIRST
+dotenv.config();
+
 import { connectDB } from "./config/db.js";
+
+// Connect DB safely (IMPORTANT: wait for connection)
+connectDB();
 
 // Routes
 import authRoutes from "./routes/authRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
-dotenv.config();
-connectDB();
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
 /* ========================
@@ -21,7 +25,6 @@ const PORT = process.env.PORT || 5000;
 ======================== */
 app.use(express.json());
 
-// Allow React frontend to talk to backend
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -30,7 +33,7 @@ app.use(
 );
 
 /* ========================
-   API ROUTES
+   ROUTES
 ======================== */
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
@@ -38,15 +41,26 @@ app.use("/api/menu", menuRoutes);
 app.use("/api/payment", paymentRoutes);
 
 /* ========================
-   TEST ROUTE
+   HEALTH CHECK
 ======================== */
 app.get("/", (req, res) => {
   res.send("🍕 Pizza Palace Backend Running");
 });
 
 /* ========================
-   START SERVER
+   START SERVER ONLY AFTER DB
 ======================== */
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT} 🍕`);
-});
+const startServer = async () => {
+  try {
+    await connectDB(); // ensure DB is connected first
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT} 🍕`);
+    });
+  } catch (err) {
+    console.error("❌ Failed to start server:", err);
+    process.exit(1);
+  }
+};
+
+startServer();
