@@ -30,6 +30,11 @@ app.use(
     credentials: true,
   })
 );
+app.use("/api/auth", authRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/menu", menuRoutes);
+app.use("/api/payment", paymentRoutes);
+
 app.get("/test", (req, res) => {
   res.json({
     message: "Backend working",
