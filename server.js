@@ -7,7 +7,6 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { connectDB } from "./config/db.js";
-
 // Connect DB safely (IMPORTANT: wait for connection)
 connectDB();
 
@@ -19,7 +18,7 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-
+console.log("🔥 paymentRoutes loaded");
 /* ========================
    MIDDLEWARE
 ======================== */
@@ -27,24 +26,15 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin:  "*",
     credentials: true,
   })
 );
-
-/* ========================
-   ROUTES
-======================== */
-app.use("/api/auth", authRoutes);
-app.use("/api/orders", orderRoutes);
-app.use("/api/menu", menuRoutes);
-app.use("/api/payment", paymentRoutes);
-
-/* ========================
-   HEALTH CHECK
-======================== */
-app.get("/", (req, res) => {
-  res.send("🍕 Pizza Palace Backend Running");
+app.get("/test", (req, res) => {
+  res.json({
+    message: "Backend working",
+    origin: req.headers.origin,
+  });
 });
 
 /* ========================
@@ -62,5 +52,6 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
 
 startServer();
